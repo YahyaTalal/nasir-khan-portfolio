@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Admin - Muhammad Nasir Khan</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="vamonos-logo.png">
+<style>
+  :root{ --bg:#F6F8FB; --surface:#FFFFFF; --text:#14232F; --muted:#5A6B7B; --navy:#10243E; --gold:#D9A62E; --border:#DCE3EB; --danger:#C0272D; }
+  @media (prefers-color-scheme: dark){ :root{ --bg:#0A1322; --surface:#101E33; --text:#E8EEF5; --muted:#9FB2C6; --border:#22354F; } }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.55;}
+  .wrap{max-width:860px; margin:0 auto; padding:22px 16px 60px;}
+  header{background:var(--navy); color:#fff; border-radius:16px; padding:22px; text-align:center; margin-bottom:18px;}
+  header h1{font-size:22px;}
+  header p{color:#9FB2C6; font-size:13.5px; margin-top:4px;}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px;}
+  .card h2{font-size:17px; margin-bottom:10px;}
+  label{display:block; font-size:12.5px; font-weight:700; color:var(--muted); margin:12px 0 4px; text-transform:uppercase; letter-spacing:.6px;}
+  input[type=text], input[type=email], input[type=password], textarea, select{width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font-size:15px; font-family:inherit;}
+  textarea{min-height:74px; resize:vertical;}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:640px){.row{grid-template-columns:1fr;}}
+  .btn{display:inline-block; border:none; cursor:pointer; padding:11px 18px; border-radius:11px; font-weight:700; font-size:14.5px; background:var(--navy); color:#fff; transition:transform .15s ease, opacity .15s ease;}
+  .btn:hover{transform:translateY(-1px);}
+  .btn:active{transform:scale(.98);}
+  .btn-gold{background:var(--gold); color:#10243E;}
+  .btn-danger{background:var(--danger);}
+  .btn-small{padding:7px 12px; font-size:13px; border-radius:9px;}
+  .btn-ghost{background:transparent; color:var(--text); border:1.5px solid var(--border);}
+  .toolbar{display:flex; gap:10px; flex-wrap:wrap; margin:14px 0;}
+  .hint{font-size:13px; color:var(--muted); margin-top:8px;}
+  .hint code{background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:1px 6px;}
+  #status{position:sticky; top:10px; z-index:5; display:none; border-radius:12px; padding:12px 16px; font-weight:600; margin-bottom:14px;}
+  #status.ok{display:block; background:#E5F4E9; color:#14532D; border:1px solid #9BD3A8;}
+  #status.err{display:block; background:#FDECEC; color:#7A1216; border:1px solid #F0A3A8;}
+  #status.busy{display:block; background:#FFF6DE; color:#6B5510; border:1px solid #EAD27A;}
+  .proj-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .proj-head h2{flex:1; margin:0;}
+  .colorrow{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  .colorrow input[type=color]{width:44px; height:38px; border:1px solid var(--border); border-radius:8px; background:none; padding:2px;}
+  .colorrow input[type=text]{flex:1;}
+  .hlrow{display:flex; gap:8px; margin-bottom:8px;}
+  .hlrow input{flex:1;}
+  .thumb{width:110px; border:1px solid var(--border); border-radius:10px; margin-top:8px;}
+  details.card summary{cursor:pointer; font-weight:700; font-size:16px;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Portfolio Admin</h1>
+    <p>Muhammad Nasir Khan - projects add / edit karke Publish dabayein, website ~1 minute mein update ho jayegi.</p>
+  </header>
+
+  <div id="status"></div>
+
+  <div class="card" id="token-card">
+    <h2>Step 1 - GitHub Token</h2>
+    <p class="hint">Admin panel GitHub ke zariye website update karta hai. Is ke liye aik <b>fine-grained token</b> chahiye jo sirf isi repo (<code>nasir-khan-portfolio</code>) ki files change kar sake.</p>
+    <p class="hint">Token banane ke liye: GitHub &rarr; Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens &rarr; Generate new token &rarr; Repository access mein sirf <b>nasir-khan-portfolio</b> select karein &rarr; Permissions mein <b>Contents: Read and write</b> dein &rarr; Generate. Token yahan paste kar dein (ye sirf aap ke browser mein save hota hai, website par kahin nahi jata).</p>
+    <label>GitHub Token</label>
+    <input type="password" id="token" placeholder="github_pat_...">
+    <div class="toolbar">
+      <button class="btn btn-gold" id="save-token">Token Save karke Projects Load karein</button>
+      <button class="btn btn-ghost hidden" id="clear-token">Token bhool jao (logout)</button>
+    </div>
+  </div>
+
+  <div id="editor" class="hidden">
+    <details class="card">
+      <summary>Profile Details (naam, title, contact waghera)</summary>
+      <div id="profile-form"></div>
+    </details>
+
+    <div id="project-forms"></div>
+
+    <div class="toolbar">
+      <button class="btn" id="add-project">+ Naya Project Add karein</button>
+    </div>
+
+    <div class="card" style="border:2px solid var(--gold);">
+      <h2>Step 2 - Publish</h2>
+      <p class="hint">Publish dabane se tamam changes GitHub par save ho jayengi aur website taqreeban 1 minute mein khud update ho jayegi.</p>
+      <div class="toolbar">
+        <button class="btn btn-gold" id="publish" style="font-size:16px; padding:13px 26px;">Publish Changes</button>
+      </div>
+      <p class="hint" id="publish-note"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+var REPO = "YahyaTalal/nasir-khan-portfolio";
+var API = "https://api.github.com/repos/" + REPO + "/contents/";
+var state = { data: null, sha: null, stagedImages: {} };
+
+function $(id){ return document.getElementById(id); }
+function status(msg, kind){
+  var s = $("status"); s.textContent = msg; s.className = kind || "ok";
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+function token(){ return localStorage.getItem("nk_admin_token") || ""; }
+function headers(){
+  return { "Authorization": "Bearer " + token(), "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
+}
+function b64encodeText(str){
+  var bytes = new TextEncoder().encode(str);
+  var bin = ""; bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function b64decodeText(b64){
+  var bin = atob(b64.replace(/\n/g, ""));
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function loadProjects(){
+  if (!token()) { status("Pehle GitHub token paste karke save karein.", "err"); return; }
+  status("Projects load ho rahe hain...", "busy");
+  fetch(API + "projects.json", { headers: headers() })
+    .then(function(r){ if (!r.ok) throw new Error("GitHub ne jawab nahi diya (" + r.status + "). Token check karein - galat ya expire ho sakta hai."); return r.json(); })
+    .then(function(j){
+      state.sha = j.sha;
+      state.data = JSON.parse(b64decodeText(j.content));
+      renderEditor();
+      status("Projects load ho gaye. Ab edit karke Publish kar dein.", "ok");
+    })
+    .catch(function(e){ status(e.message, "err"); });
+}
+
+function field(label, value, oninput, textarea){
+  var wrap = document.createElement("div");
+  var l = document.createElement("label"); l.textContent = label; wrap.appendChild(l);
+  var inp = document.createElement(textarea ? "textarea" : "input");
+  if (!textarea) inp.type = "text";
+  inp.value = value || "";
+  inp.addEventListener("input", function(){ oninput(inp.value); });
+  wrap.appendChild(inp);
+  return wrap;
+}
+
+function renderEditor(){
+  $("editor").classList.remove("hidden");
+  $("clear-token").classList.remove("hidden");
+  var pf = $("profile-form"); pf.innerHTML = "";
+  var p = state.data.profile;
+  pf.appendChild(field("Name", p.name, function(v){ p.name = v; }));
+  pf.appendChild(field("Title", p.title, function(v){ p.title = v; }));
+  pf.appendChild(field("Tagline", p.tagline, function(v){ p.tagline = v; }, true));
+  pf.appendChild(field("About", p.about, function(v){ p.about = v; }, true));
+  pf.appendChild(field("Badge (location line)", p.badge, function(v){ p.badge = v; }));
+  pf.appendChild(field("Company", p.company, function(v){ p.company = v; }));
+  pf.appendChild(field("Email", p.email, function(v){ p.email = v; }));
+  pf.appendChild(field("WhatsApp number (country code ke sath, + baghair)", p.whatsapp, function(v){ p.whatsapp = v; }));
+  pf.appendChild(field("LinkedIn URL", p.linkedin, function(v){ p.linkedin = v; }));
+  var photoHint = document.createElement("p"); photoHint.className = "hint";
+  photoHint.textContent = "Photo change karne ke liye neeche file select karein (transparent PNG sab se acha lagega - file ka naam nasir-cutout.png hi rahega):";
+  pf.appendChild(photoHint);
+  var photoFile = document.createElement("input"); photoFile.type = "file"; photoFile.accept = "image/*";
+  photoFile.addEventListener("change", function(){ if (photoFile.files[0]) stageImage(photoFile.files[0], p.photo); });
+  pf.appendChild(photoFile);
+
+  var wrap = $("project-forms"); wrap.innerHTML = "";
+  state.data.projects.forEach(function(pr, idx){ wrap.appendChild(projectForm(pr, idx)); });
+}
+
+function stageImage(file, targetName){
+  var reader = new FileReader();
+  reader.onload = function(){
+    var b64 = String(reader.result).split(",")[1];
+    state.stagedImages[targetName] = b64;
+    status("Photo tayyar hai - Publish dabane par upload ho jayegi.", "ok");
+  };
+  reader.readAsDataURL(file);
+}
+
+function projectForm(pr, idx){
+  var card = document.createElement("div"); card.className = "card";
+  var head = document.createElement("div"); head.className = "proj-head";
+  var h = document.createElement("h2"); h.textContent = "Project " + (idx + 1) + ": " + (pr.title || "Untitled");
+  head.appendChild(h);
+  var up = document.createElement("button"); up.className = "btn btn-ghost btn-small"; up.textContent = "Upar";
+  up.onclick = function(){ if (idx > 0) { state.data.projects.splice(idx, 1); state.data.projects.splice(idx - 1, 0, pr); renderEditor(); } };
+  var down = document.createElement("button"); down.className = "btn btn-ghost btn-small"; down.textContent = "Neeche";
+  down.onclick = function(){ if (idx < state.data.projects.length - 1) { state.data.projects.splice(idx, 1); state.data.projects.splice(idx + 1, 0, pr); renderEditor(); } };
+  var del = document.createElement("button"); del.className = "btn btn-danger btn-small"; del.textContent = "Delete";
+  del.onclick = function(){ if (confirm("Ye project delete kar dein?")) { state.data.projects.splice(idx, 1); renderEditor(); } };
+  head.appendChild(up); head.appendChild(down); head.appendChild(del);
+  card.appendChild(head);
+
+  card.appendChild(field("Project Title", pr.title, function(v){ pr.title = v; h.textContent = "Project " + (idx + 1) + ": " + v; }));
+  var row1 = document.createElement("div"); row1.className = "row";
+  row1.appendChild(field("Style Code (e.g. VT-PH-001)", pr.code, function(v){ pr.code = v; }));
+  row1.appendChild(field("Client / Brand", pr.client, function(v){ pr.client = v; }));
+  card.appendChild(row1);
+  var row2 = document.createElement("div"); row2.className = "row";
+  row2.appendChild(field("Season (e.g. Fall/Winter 2026)", pr.season, function(v){ pr.season = v; }));
+  row2.appendChild(field("Category (e.g. Hoodie / Outerwear)", pr.category, function(v){ pr.category = v; }));
+  card.appendChild(row2);
+  var row3 = document.createElement("div"); row3.className = "row";
+  row3.appendChild(field("Fit", pr.fit, function(v){ pr.fit = v; }));
+  row3.appendChild(field("Sizes", pr.sizes, function(v){ pr.sizes = v; }));
+  card.appendChild(row3);
+  card.appendChild(field("Fabric", pr.fabric, function(v){ pr.fabric = v; }));
+  var row4 = document.createElement("div"); row4.className = "row";
+  row4.appendChild(field("Measurements text (e.g. 13 POM, graded S-XXL)", pr.measurements, function(v){ pr.measurements = v; }));
+  var pomWrap = document.createElement("div");
+  var pl = document.createElement("label"); pl.textContent = "POM count (sirf number - total khud ban jata hai)"; pomWrap.appendChild(pl);
+  var pomInp = document.createElement("input"); pomInp.type = "text"; pomInp.value = pr.pom || "";
+  pomInp.addEventListener("input", function(){ pr.pom = parseInt(pomInp.value, 10) || 0; });
+  pomWrap.appendChild(pomInp); row4.appendChild(pomWrap);
+  card.appendChild(row4);
+
+  var imgLabel = document.createElement("label"); imgLabel.textContent = "Project Image"; card.appendChild(imgLabel);
+  var img = document.createElement("img"); img.className = "thumb"; img.src = pr.image || ""; card.appendChild(img);
+  var imgName = document.createElement("p"); imgName.className = "hint"; imgName.textContent = pr.image || ""; card.appendChild(imgName);
+  var imgFile = document.createElement("input"); imgFile.type = "file"; imgFile.accept = "image/*";
+  imgFile.addEventListener("change", function(){
+    if (!imgFile.files[0]) return;
+    var fname = imgFile.files[0].name.replace(/[^a-zA-Z0-9._-]/g, "-");
+    stageImage(imgFile.files[0], fname);
+    pr.image = fname;
+    imgName.textContent = fname + " (Publish par upload hogi)";
+  });
+  card.appendChild(imgFile);
+
+  var hlLabel = document.createElement("label"); hlLabel.textContent = "Highlights (bullet points)"; card.appendChild(hlLabel);
+  var hlBox = document.createElement("div"); card.appendChild(hlBox);
+  function renderHL(){
+    hlBox.innerHTML = "";
+    (pr.highlights || []).forEach(function(htext, hi){
+      var r = document.createElement("div"); r.className = "hlrow";
+      var inp = document.createElement("input"); inp.type = "text"; inp.value = htext;
+      inp.addEventListener("input", function(){ pr.highlights[hi] = inp.value; });
+      var x = document.createElement("button"); x.className = "btn btn-danger btn-small"; x.textContent = "X";
+      x.onclick = function(){ pr.highlights.splice(hi, 1); renderHL(); };
+      r.appendChild(inp); r.appendChild(x); hlBox.appendChild(r);
+    });
+    var add = document.createElement("button"); add.className = "btn btn-ghost btn-small"; add.textContent = "+ Highlight";
+    add.onclick = function(){ pr.highlights = pr.highlights || []; pr.highlights.push(""); renderHL(); };
+    hlBox.appendChild(add);
+  }
+  renderHL();
+
+  var cLabel = document.createElement("label"); cLabel.textContent = "Colorways"; card.appendChild(cLabel);
+  var cBox = document.createElement("div"); card.appendChild(cBox);
+  function renderColors(){
+    cBox.innerHTML = "";
+    (pr.colors || []).forEach(function(c, ci){
+      var r = document.createElement("div"); r.className = "colorrow";
+      var pick = document.createElement("input"); pick.type = "color"; pick.value = /^#[0-9A-Fa-f]{6}$/.test(c.hex || "") ? c.hex : "#888888";
+      var nameInp = document.createElement("input"); nameInp.type = "text"; nameInp.value = c.name || ""; nameInp.placeholder = "Color name";
+      var hexInp = document.createElement("input"); hexInp.type = "text"; hexInp.value = c.hex || ""; hexInp.placeholder = "#000000"; hexInp.style.maxWidth = "110px";
+      pick.addEventListener("input", function(){ c.hex = pick.value.toUpperCase(); hexInp.value = c.hex; });
+      hexInp.addEventListener("input", function(){ c.hex = hexInp.value; if (/^#[0-9A-Fa-f]{6}$/.test(c.hex)) pick.value = c.hex; });
+      nameInp.addEventListener("input", function(){ c.name = nameInp.value; });
+      var x = document.createElement("button"); x.className = "btn btn-danger btn-small"; x.textContent = "X";
+      x.onclick = function(){ pr.colors.splice(ci, 1); renderColors(); };
+      r.appendChild(pick); r.appendChild(nameInp); r.appendChild(hexInp); r.appendChild(x);
+      cBox.appendChild(r);
+    });
+    var add = document.createElement("button"); add.className = "btn btn-ghost btn-small"; add.textContent = "+ Colorway";
+    add.onclick = function(){ pr.colors = pr.colors || []; pr.colors.push({name: "", hex: "#000000"}); renderColors(); };
+    cBox.appendChild(add);
+  }
+  renderColors();
+  return card;
+}
+
+function putFile(path, b64, message, sha){
+  var body = { message: message, content: b64 };
+  if (sha) body.sha = sha;
+  return fetch(API + path, { method: "PUT", headers: headers(), body: JSON.stringify(body) })
+    .then(function(r){ if (!r.ok) return r.json().then(function(j){ throw new Error(path + " save nahi hui: " + (j.message || r.status)); }); return r.json(); });
+}
+function getSha(path){
+  return fetch(API + path, { headers: headers() })
+    .then(function(r){ return r.ok ? r.json().then(function(j){ return j.sha; }) : null; })
+    .catch(function(){ return null; });
+}
+
+function publish(){
+  if (!state.data) return;
+  status("Publish ho raha hai - images upload ho rahi hain...", "busy");
+  var names = Object.keys(state.stagedImages);
+  var chain = Promise.resolve();
+  names.forEach(function(name){
+    chain = chain.then(function(){
+      return getSha(name).then(function(sha){
+        return putFile(name, state.stagedImages[name], "Admin: upload " + name, sha);
+      });
+    });
+  });
+  chain.then(function(){
+    status("Images ho gayi - ab projects data save ho raha hai...", "busy");
+    return getSha("projects.json");
+  }).then(function(sha){
+    var json = JSON.stringify(state.data, null, 2);
+    return putFile("projects.json", b64encodeText(json), "Admin: update portfolio content", sha);
+  }).then(function(j){
+    state.sha = j.content.sha;
+    state.stagedImages = {};
+    $("publish-note").textContent = "Publish ho gaya! Website taqreeban 1 minute mein update ho jayegi. Thori dair baad website refresh karke check kar lein.";
+    status("Publish kamyab! Website ~1 minute mein update ho jayegi.", "ok");
+  }).catch(function(e){ status("Publish ruk gaya: " + e.message, "err"); });
+}
+
+$("save-token").addEventListener("click", function(){
+  var t = $("token").value.trim();
+  if (!t) { status("Token paste karein pehle.", "err"); return; }
+  localStorage.setItem("nk_admin_token", t);
+  loadProjects();
+});
+$("clear-token").addEventListener("click", function(){
+  localStorage.removeItem("nk_admin_token");
+  location.reload();
+});
+$("add-project").addEventListener("click", function(){
+  state.data.projects.push({ id: "p" + Date.now(), code: "", title: "New Project", client: "", season: "", category: "", image: "", fit: "", sizes: "", fabric: "", measurements: "", pom: 0, highlights: [""], colors: [] });
+  renderEditor();
+  window.scrollTo({top: document.body.scrollHeight, behavior: "smooth"});
+});
+$("publish").addEventListener("click", publish);
+
+if (token()) { $("token").value = token(); loadProjects(); }
+</script>
+</body>
+</html>
