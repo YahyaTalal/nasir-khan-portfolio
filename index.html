@@ -213,7 +213,7 @@ fetch("projects.json", {cache: "no-cache"})
     var brands = {}, cats = {}, pom = 0;
     projects.forEach(function(pr){ brands[pr.client] = 1; cats[pr.category] = 1; pom += (parseInt(pr.pom, 10) || 0); });
     document.getElementById("s-projects").textContent = projects.length;
-    document.getElementById("s-brands").textContent = Object.keys(brands).length;
+    document.getElementById("s-brands").textContent = (p.stats && p.stats.brands) ? p.stats.brands : Object.keys(brands).length;
     document.getElementById("s-cats").textContent = Object.keys(cats).length;
     document.getElementById("s-pom").textContent = pom;
 
