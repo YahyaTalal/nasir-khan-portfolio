@@ -102,13 +102,6 @@
     <a class="btn btn-ghost" id="p-pdf" href="Muhammad-Nasir-Khan-Portfolio.pdf" download>Download PDF Portfolio</a>
     <a class="btn btn-ghost" id="p-wa" href="#" target="_blank" rel="noopener">WhatsApp Me</a>
   </div>
-  <div class="stats">
-    <div class="stat"><div class="n" id="s-projects">-</div><div class="l">Tech Pack Projects</div></div>
-    <div class="stat"><div class="n" id="s-brands">-</div><div class="l">Brands</div></div>
-    <div class="stat"><div class="n" id="s-cats">-</div><div class="l">Garment Categories</div></div>
-    <div class="stat"><div class="n" id="s-pom">-</div><div class="l">Measurement Points</div></div>
-  </div>
-  <div class="company"><img id="p-logo" src="vamonos-logo.png" alt="Vamonos Trading logo"><span><span id="p-title">Vector Artist &amp; Tech Pack Designer</span> at <b style="color:#E7EDF4;" id="p-company">Vamonos Trading Pvt. Ltd</b></span></div>
 </header>
 
 <main class="wrap">
@@ -209,13 +202,6 @@ fetch("projects.json", {cache: "no-cache"})
     document.getElementById("c-wa").href = wa;
     document.getElementById("c-email").href = "mailto:" + p.email;
     document.getElementById("c-li").href = p.linkedin;
-
-    var brands = {}, cats = {}, pom = 0;
-    projects.forEach(function(pr){ brands[pr.client] = 1; cats[pr.category] = 1; pom += (parseInt(pr.pom, 10) || 0); });
-    document.getElementById("s-projects").textContent = projects.length;
-    document.getElementById("s-brands").textContent = (p.stats && p.stats.brands) ? p.stats.brands : Object.keys(brands).length;
-    document.getElementById("s-cats").textContent = Object.keys(cats).length;
-    document.getElementById("s-pom").textContent = pom;
 
     var list = document.getElementById("project-list");
     projects.forEach(function(pr, i){
