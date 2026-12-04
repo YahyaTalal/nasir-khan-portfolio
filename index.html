@@ -184,24 +184,26 @@ fetch("projects.json", {cache: "no-cache"})
   .then(function(r){ return r.json(); })
   .then(function(data){
     var p = data.profile, projects = data.projects || [];
-    document.getElementById("p-name").textContent = p.name;
+    function setT(id, v){ var e = document.getElementById(id); if (e) e.textContent = v; }
+    function setA(id, attr, v){ var e = document.getElementById(id); if (e) e[attr] = v; }
+    setT("p-name", p.name);
     document.title = p.name + " - " + p.title;
-    document.getElementById("p-tagline").textContent = p.tagline;
-    document.getElementById("p-badge").textContent = p.badge;
-    document.getElementById("p-about").textContent = p.about;
-    document.getElementById("p-title").textContent = p.title;
-    document.getElementById("p-company").textContent = p.company;
-    document.getElementById("f-name").textContent = p.name;
-    document.getElementById("f-title").textContent = p.title;
-    document.getElementById("f-company").textContent = p.company;
-    if (p.photo) document.getElementById("p-photo").src = p.photo;
-    if (p.logo) { document.getElementById("p-logo").src = p.logo; document.getElementById("f-logo").src = p.logo; }
-    if (p.pdf) document.getElementById("p-pdf").href = p.pdf;
+    setT("p-tagline", p.tagline);
+    setT("p-badge", p.badge);
+    setT("p-about", p.about);
+    setT("p-title", p.title);
+    setT("p-company", p.company);
+    setT("f-name", p.name);
+    setT("f-title", p.title);
+    setT("f-company", p.company);
+    if (p.photo) setA("p-photo", "src", p.photo);
+    if (p.logo) { setA("p-logo", "src", p.logo); setA("f-logo", "src", p.logo); }
+    if (p.pdf) setA("p-pdf", "href", p.pdf);
     var wa = "https://wa.me/" + p.whatsapp;
-    document.getElementById("p-wa").href = wa;
-    document.getElementById("c-wa").href = wa;
-    document.getElementById("c-email").href = "mailto:" + p.email;
-    document.getElementById("c-li").href = p.linkedin;
+    setA("p-wa", "href", wa);
+    setA("c-wa", "href", wa);
+    setA("c-email", "href", "mailto:" + p.email);
+    setA("c-li", "href", p.linkedin);
 
     var list = document.getElementById("project-list");
     projects.forEach(function(pr, i){
